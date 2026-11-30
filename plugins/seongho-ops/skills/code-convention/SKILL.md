@@ -15,9 +15,17 @@ description: 코드 작성·리뷰·리팩토링에서 언어와 무관한 가�
 - 리팩토링은 동작과 외부 API를 보존한다. 함수 추출이나 파일 분리로 상태 생명주기, 요청 횟수, 오류 전파, 이벤트 실행 순서를 바꾸지 않는다.
 - 프레임워크·라이브러리 API는 설치 버전의 문서와 타입으로 확인한다. 파일 정리를 이유로 새 아키텍처나 라이브러리를 도입하지 않는다.
 
+## 프로젝트 점검
+
+설정 유무는 스킬 폴더에서 `node scripts/check-project.mjs <Git 루트> <모드> [대상]`의 `summary`로 점검한다. 저장소 전체는 `project`, TS·TSX 수정 시작은 `ts`, Nest 변경은 `nest-openapi`, `nest-logging`, `nest-env` 중 관련 모드를 실행한다. 대상은 저장소 기준 패키지 또는 파일이다.
+
+- `detected`는 확인한 설정 근거다. `notDetected`와 `needsReview`만 상세 근거와 대조해 상속·별도 경로·래퍼를 확인하고, 수정 요청 범위에서 부족한 설정을 보완한다. 설정 점검만 요청받으면 결과를 보고한다.
+- 대상 패키지가 없으면 `no-matching-package`다. `notRun`은 별도 실행 검증 항목이다. 변경에 해당하는 로컬 명령을 실행하고 결과를 기록한다. 스크립트가 실패하면 그 오류와 미확인 범위를 남긴다.
+
 ## 필요한 상세 기준
 
 - TypeScript 작성, 네이밍·타입·함수·안티패턴 점검: [TypeScript와 선언적 코드](references/typescript.md)를 읽는다. TS·TSX 수정에 착수할 때는 [로컬 ESLint·Prettier 설정](references/typescript-tooling.md)도 확인한다.
+- NestJS 앱·워커를 작성·수정·리뷰할 때 [NestJS](references/nestjs.md)의 해당 항목을 적용한다.
 - React 컴포넌트/Hook 작성·리팩토링, 디자인 시스템·데이터 페칭 점검: [React와 디자인 시스템](references/react.md)을 읽는다. TS/TSX라면 TypeScript 기준도 함께 적용한다.
 - Kotlin 코드와 Compose 화면의 상태·코루틴·파일 분리: [Kotlin과 Compose](references/kotlin-compose.md)를 읽는다.
 - Python 코드 작성·수정·리뷰 시 [Python 타입과 진단 로깅](references/python.md)을 읽는다.
