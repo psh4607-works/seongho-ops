@@ -17,6 +17,10 @@ function audit([repo, section = 'project', target, ...extra]) {
   const relative = file => path.relative(root, path.resolve(root, file));
   const inside = (file, dir) => dir === '.' || file === dir || file.startsWith(dir + '/');
   const skipped = /(?:^|\/)(?:node_modules|dist|\.next|build|coverage|vendor|archive|_workspace|\.git)(?:\/|$)/;
+  const monitor = git('config', '--get', '--default', 'false', 'core.fsmonitor').trim().toLowerCase();
+  if (!['false', 'no', 'off', '0'].includes(monitor)) {
+    throw Error('Static inspection unavailable with core.fsmonitor enabled: git ls-files may invoke a monitor.');
+  }
   const files = [...new Set(git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'))]
     .filter(f => f && !skipped.test(f) && fs.lstatSync(path.join(root, f), { throwIfNoEntry: false })?.isFile() && fs.realpathSync.native(path.join(root, f)) === path.join(canonicalRoot, f)).sort();
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -88,12 +88,17 @@ test('compares independent method/path lists in both directions and rejects inco
   });
   put('routes.json', JSON.stringify([{ method: 'GET', path: '/items/:id' }, { method: 'DELETE', path: '/old' }]));
   assert.equal(JSON.parse(run()).matched, 2);
+  put('spec.json', '{"openapi":"3.0.0","paths":{"/items/{id}:cancel":{"post":{}}}}');
+  put('routes.json', '[{"method":"POST","path":"/items/:itemId:cancel"}]');
+  assert.equal(JSON.parse(run()).matched, 1);
   put('routes.json', '[]');
   assert.throws(run, err => err.status === 2);
 });
 
 test('handles linked worktrees, a one-character package, tracked files and package metadata with a BOM', t => {
   const { root } = fixture(t);
+  const help = spawnSync('git', ['-C', root, 'worktree', 'add', '-h'], { encoding: 'utf8' });
+  if (!(help.stdout + help.stderr).includes('--orphan')) return t.skip('Fixture requires git worktree add --orphan');
   const parent = mkdtempSync(path.join(tmpdir(), 'linked-audit-'));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const linked = path.join(parent, 'with space');
@@ -124,6 +129,7 @@ test('rejects unresolved OpenAPI refs, non-JSON, malformed operations and adapte
   const run = () => execFileSync(process.execPath, [compare, 'routes.json', 'spec.json'], { cwd: root, stdio: 'pipe' });
   put('routes.json', '[{"method":"GET","path":"/items"}]');
   for (const content of ['invalid', '{}', '{"openapi":"3.0.0","paths":{"/items":{"$ref":"another.json"}}}',
+    '{"openapi":"3.0.0","paths":{"/items/{id}":{},"/items/{other}":{}}}',
     '{"openapi":"3.0.0","paths":{"/items":{"post":false}}}']) {
     put('spec.json', content);
     assert.throws(run, err => err.status === 2);
@@ -185,4 +191,10 @@ test('highlights mixed TS and TSX editor settings and marks non-Nest targets ina
   assert.ok(workspace.needsReview.includes('vscode.formatOnSave'));
   assert.ok(!workspace.detected.includes('vscode.formatOnSave'));
   assert.equal(run('nest-env').applicability, 'no-matching-package');
+});
+
+test('stops before listing files when an external filesystem monitor is configured', t => {
+  const { root, run } = fixture(t);
+  execFileSync('git', ['-C', root, 'config', 'core.fsmonitor', './monitor']);
+  assert.throws(() => run(), err => err.stderr.includes('core.fsmonitor'));
 });

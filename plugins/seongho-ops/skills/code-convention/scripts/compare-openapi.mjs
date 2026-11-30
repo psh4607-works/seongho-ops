@@ -15,8 +15,8 @@ function compare(routes, spec) {
   const actual = new Map();
   for (const route of routes) {
     if (typeof route?.method !== 'string' || !methods.has(route.method.toLowerCase()) || typeof route.path !== 'string' || !route.path.startsWith('/')) throw Error('Invalid runtime method/path.');
-    const pathname = route.path.replace(/\/:([\w-]+)(?=\/|$)/g, '/{$1}');
-    if (/[:*?()]/.test(pathname)) throw Error('Expand adapter-specific route patterns before comparison.');
+    const pathname = route.path.replace(/\/:([\w-]+)(?=[:/]|$)/g, '/{$1}');
+    if (/[*?()]/.test(pathname) || /\/:/.test(pathname)) throw Error('Expand adapter-specific route patterns before comparison.');
     const method = route.method.toUpperCase();
     actual.set(method + ' ' + shape(pathname), method + ' ' + pathname);
   }
