@@ -135,7 +135,7 @@ test('rejects unresolved OpenAPI refs, non-JSON, malformed operations and adapte
     assert.throws(run, err => err.status === 2);
   }
   put('spec.json', '{"openapi":"3.0.0","paths":{}}');
-  for (const pattern of ['/items/:id?', '/items/:from-:to', '/items/:from.:to']) {
+  for (const pattern of ['/items/:id?', '/items/:from-:to', '/items/:from.:to', '/items/:id-suffix']) {
     put('routes.json', JSON.stringify([{ method: 'GET', path: pattern }]));
     assert.throws(run, err => err.status === 2);
   }
