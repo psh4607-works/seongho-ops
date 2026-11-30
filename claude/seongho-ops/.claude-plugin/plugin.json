@@ -1,7 +1,7 @@
 {
   "name": "seongho-ops",
   "displayName": "Seongho Ops",
-  "version": "0.6.12",
+  "version": "0.6.13",
   "description": "Applies code conventions; guides development and Argo CD operations; routes operational CLIs; reuses 1Password CLI sessions; and packages Seongho's port cleanup utility. Composes Korean writing in the user’s voice with selective polishing.",
   "author": {
     "name": "Seongho",
