@@ -11,24 +11,31 @@ function compare(routes, spec) {
   if (!/^3\./.test(spec?.openapi) || !spec.paths || typeof spec.paths !== 'object' || Array.isArray(spec.paths)) {
     throw Error('Expected an OpenAPI 3 document with paths.');
   }
-  const actual = new Set();
+  const shape = pathname => pathname.replace(/\{[^/{}]+\}/g, '{}');
+  const actual = new Map();
   for (const route of routes) {
     if (typeof route?.method !== 'string' || !methods.has(route.method.toLowerCase()) || typeof route.path !== 'string' || !route.path.startsWith('/')) throw Error('Invalid runtime method/path.');
     const pathname = route.path.replace(/\/:([\w-]+)(?=\/|$)/g, '/{$1}');
     if (/[:*?()]/.test(pathname)) throw Error('Expand adapter-specific route patterns before comparison.');
-    actual.add(route.method.toUpperCase() + ' ' + pathname);
+    const method = route.method.toUpperCase();
+    actual.set(method + ' ' + shape(pathname), method + ' ' + pathname);
   }
-  const documented = new Set();
+  const documented = new Map();
+  const pathShapes = new Set();
   for (const [pathname, item] of Object.entries(spec.paths)) {
     if (pathname.startsWith('x-')) continue;
     if (!pathname.startsWith('/') || !item || typeof item !== 'object' || Array.isArray(item) || '$ref' in item) throw Error('Expected resolved OpenAPI path items.');
+    const pathShape = shape(pathname);
+    if (pathShapes.has(pathShape)) throw Error('Duplicate OpenAPI path template: ' + pathname);
+    pathShapes.add(pathShape);
     for (const method of Object.keys(item).filter(key => methods.has(key))) {
       if (!item[method] || typeof item[method] !== 'object' || Array.isArray(item[method])) throw Error('Invalid OpenAPI operation.');
-      documented.add(method.toUpperCase() + ' ' + pathname);
+      documented.set(method.toUpperCase() + ' ' + pathShape, method.toUpperCase() + ' ' + pathname);
     }
   }
-  const undocumented = [...actual].filter(route => !documented.has(route)).sort();
-  const stale = [...documented].filter(route => !actual.has(route)).sort();
+  const difference = (a, b) => [...a].filter(([key]) => !b.has(key)).map(([, route]) => route).sort();
+  const undocumented = difference(actual, documented);
+  const stale = difference(documented, actual);
   return { matched: actual.size - undocumented.length, undocumented, stale };
 }
 try {

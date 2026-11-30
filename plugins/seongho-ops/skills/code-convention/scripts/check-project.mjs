@@ -74,7 +74,8 @@ function audit([repo, section = 'project', target, ...extra]) {
     if (isNest && section !== 'ts') {
       const sources = owned.filter(f => /\.[cm]?[jt]sx?$/.test(f) && !/(?:^|\/)(?:public|tests?|__tests__|fixtures|scripts|generated)\/|\.(?:spec|test|d)\.[cm]?[jt]sx?$/.test(f))
         .map(file => ({ file, text: read(file) }));
-      for (const mode of section === 'project' ? nestSections : [section]) entry[mode] = checkNest(mode, sources, owned, pkg.deps);
+      const visibleDeps = Object.assign({}, ...ancestors.map(p => p.deps).reverse());
+      for (const mode of section === 'project' ? nestSections : [section]) entry[mode] = checkNest(mode, sources, owned, visibleDeps);
     }
     result.packages.push(entry);
   }

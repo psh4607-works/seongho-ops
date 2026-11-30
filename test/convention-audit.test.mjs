@@ -78,7 +78,7 @@ test('compares independent method/path lists in both directions and rejects inco
   const { root, put } = fixture(t);
   const compare = path.join(path.dirname(cli), 'compare-openapi.mjs');
   const run = () => execFileSync(process.execPath, [compare, 'routes.json', 'spec.json'], { cwd: root, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] });
-  put('spec.json', JSON.stringify({ openapi: '3.1.0', paths: { '/items/{id}': { get: {}, parameters: [] }, '/old': { delete: {} } } }));
+  put('spec.json', JSON.stringify({ openapi: '3.1.0', paths: { '/items/{itemId}': { get: {}, parameters: [] }, '/old': { delete: {} } } }));
   put('routes.json', JSON.stringify([{ method: 'GET', path: '/items/:id' }, { method: 'POST', path: '/items' }]));
   assert.throws(run, err => {
     const diff = JSON.parse(err.stdout);
@@ -93,30 +93,29 @@ test('compares independent method/path lists in both directions and rejects inco
 });
 
 test('handles linked worktrees, a one-character package, tracked files and package metadata with a BOM', t => {
-  const { root, put } = fixture(t);
-  put('package.json', '{}');
-  put('a/package.json', '\uFEFF{"dependencies":{"@nestjs/core":"*"}}');
-  put('a/main.ts', 'console.warn("boot");');
-  execFileSync('git', ['-C', root, 'add', '.']);
-  // Isolate fixture identity; keep normal Git hooks active.
-  for (const [key, value] of [['user.name', 'Fixture'], ['user.email', 'fixture@example.com']]) {
-    execFileSync('git', ['-C', root, 'config', key, value]);
-  }
-  execFileSync('git', ['-C', root, 'commit', '-qm', 'test: package fixture']);
+  const { root } = fixture(t);
   const parent = mkdtempSync(path.join(tmpdir(), 'linked-audit-'));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const linked = path.join(parent, 'with space');
-  execFileSync('git', ['-C', root, 'worktree', 'add', '--detach', '-q', linked]);
+  execFileSync('git', ['-C', root, 'worktree', 'add', '--orphan', '-b', 'audit-fixture', '-q', linked]);
+  mkdirSync(path.join(linked, 'a'));
+  writeFileSync(path.join(linked, 'package.json'), '{}');
+  writeFileSync(path.join(linked, 'a/package.json'), '\uFEFF{"dependencies":{"@nestjs/core":"*"}}');
+  writeFileSync(path.join(linked, 'a/main.ts'), 'console.warn("boot");');
+  execFileSync('git', ['-C', linked, 'add', '.']);
   const report = JSON.parse(execFileSync(process.execPath, [cli, linked, 'nest-logging', 'a/main.ts']));
   assert.deepEqual(report.packages[0]['nest-logging'].bootstrapConsole, ['a/main.ts:1']);
 });
 
 test('recognizes an app that imports Nest with dependencies declared at workspace root', t => {
   const { put, run } = fixture(t);
-  put('package.json', JSON.stringify({ dependencies: { '@nestjs/core': '*' } }));
+  put('package.json', JSON.stringify({ dependencies: { '@nestjs/core': '*', '@nestjs/config': '*', '@nestjs/swagger': '*', pino: '*' } }));
   put('a/package.json', '{}');
   put('a/src/main.ts', 'import { NestFactory } from "@nestjs/core";');
-  assert.equal(run('nest-openapi', 'a').packages[0]?.path, 'a');
+  const [app] = run('project', 'a').packages;
+  assert.equal(app['nest-openapi'].swaggerPackage, true);
+  assert.equal(app['nest-env'].configPackage, true);
+  assert.deepEqual(app['nest-logging'].loggerPackages, ['pino']);
 });
 
 test('rejects unresolved OpenAPI refs, non-JSON, malformed operations and adapter-only patterns', t => {
