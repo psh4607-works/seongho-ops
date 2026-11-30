@@ -1,6 +1,6 @@
 ---
 name: code-convention
-description: 코드 작성·리뷰·리팩토링에서 언어와 무관한 가독성, 책임 경계, 상태 소유권과 파일 구성을 점검하고 적용한다. TypeScript/React와 Kotlin/Compose에는 언어별 상세 기준을 함께 적용한다.
+description: 코드 작성·리뷰·리팩토링에서 언어와 무관한 가독성, 책임 경계, 상태 소유권과 파일 구성을 점검하고 적용한다. TypeScript/React, Kotlin/Compose, Python에는 언어별 상세 기준을 함께 적용한다.
 ---
 
 # Code Convention
@@ -20,6 +20,7 @@ description: 코드 작성·리뷰·리팩토링에서 언어와 무관한 가�
 - TypeScript 작성, 네이밍·타입·함수·안티패턴 점검: [TypeScript와 선언적 코드](references/typescript.md)를 읽는다.
 - React 컴포넌트/Hook 작성·리팩토링, 디자인 시스템·데이터 페칭 점검: [React와 디자인 시스템](references/react.md)을 읽는다. TS/TSX라면 TypeScript 기준도 함께 적용한다.
 - Kotlin 코드와 Compose 화면의 상태·코루틴·파일 분리: [Kotlin과 Compose](references/kotlin-compose.md)를 읽는다.
+- Python 코드 작성·수정·리뷰 시 [Python 타입과 진단 로깅](references/python.md)을 읽는다.
 - 그 밖의 언어에는 아래 공통 원칙을 적용하고 해당 언어와 프로젝트 관례를 따른다. 관련 없는 언어별 참조는 읽지 않는다.
 
 ## 공통 판단 기준
