@@ -17,7 +17,7 @@ description: 코드 작성·리뷰·리팩토링에서 언어와 무관한 가�
 
 ## 필요한 상세 기준
 
-- TypeScript 작성, 네이밍·타입·함수·안티패턴 점검: [TypeScript와 선언적 코드](references/typescript.md)를 읽는다.
+- TypeScript 작성, 네이밍·타입·함수·안티패턴 점검: [TypeScript와 선언적 코드](references/typescript.md)를 읽는다. TS·TSX 수정에 착수할 때는 [로컬 ESLint·Prettier 설정](references/typescript-tooling.md)도 확인한다.
 - React 컴포넌트/Hook 작성·리팩토링, 디자인 시스템·데이터 페칭 점검: [React와 디자인 시스템](references/react.md)을 읽는다. TS/TSX라면 TypeScript 기준도 함께 적용한다.
 - Kotlin 코드와 Compose 화면의 상태·코루틴·파일 분리: [Kotlin과 Compose](references/kotlin-compose.md)를 읽는다.
 - Python 코드 작성·수정·리뷰 시 [Python 타입과 진단 로깅](references/python.md)을 읽는다.

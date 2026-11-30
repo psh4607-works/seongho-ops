@@ -1,7 +1,5 @@
 # TypeScript와 선언적 코드
 
-TS·TSX 수정에 착수할 때 [로컬 ESLint·Prettier 설정](typescript-tooling.md)을 확인한다.
-
 ## 네이밍 기본값
 
 | 대상 | 기준 |

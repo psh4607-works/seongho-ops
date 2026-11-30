@@ -126,6 +126,7 @@ test('code-convention is discoverable with packaged references and a qualified i
     'references/kotlin-compose.md',
     'references/python.md',
     'references/react.md',
+    'references/typescript-tooling.md',
     'references/typescript.md',
   ]);
   for (const reference of references) {
