@@ -135,8 +135,10 @@ test('rejects unresolved OpenAPI refs, non-JSON, malformed operations and adapte
     assert.throws(run, err => err.status === 2);
   }
   put('spec.json', '{"openapi":"3.0.0","paths":{}}');
-  put('routes.json', '[{"method":"GET","path":"/items/:id?"}]');
-  assert.throws(run, err => err.status === 2);
+  for (const pattern of ['/items/:id?', '/items/:from-:to', '/items/:from.:to']) {
+    put('routes.json', JSON.stringify([{ method: 'GET', path: pattern }]));
+    assert.throws(run, err => err.status === 2);
+  }
 });
 
 test('reports Knip setup and execution separately for project and TS audits', t => {
@@ -193,8 +195,10 @@ test('highlights mixed TS and TSX editor settings and marks non-Nest targets ina
   assert.equal(run('nest-env').applicability, 'no-matching-package');
 });
 
-test('stops before listing files when an external filesystem monitor is configured', t => {
+test('stops before listing files when a filesystem monitor is enabled', t => {
   const { root, run } = fixture(t);
-  execFileSync('git', ['-C', root, 'config', 'core.fsmonitor', './monitor']);
-  assert.throws(() => run(), err => err.stderr.includes('core.fsmonitor'));
+  for (const value of ['./monitor', 'true']) {
+    execFileSync('git', ['-C', root, 'config', 'core.fsmonitor', value]);
+    assert.throws(() => run(), err => err.stderr.includes('core.fsmonitor'));
+  }
 });
